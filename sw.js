@@ -1,5 +1,5 @@
 // generated into sw.js by build.js - do not edit sw.js directly
-var VERSION = 'a6e12a630b';
+var VERSION = '58803683fe';
 var CACHE = 'nshex-roulette-' + VERSION;
 var FILES = [
   "ept.webmanifest",
