@@ -30,6 +30,7 @@ class MainMenu extends Phaser.Scene {
 
         this.waitingForSettings = false;
         this.waitingForStart = false;
+        this.assetLoading = EPT.AssetLoading.watch(this);
 
         this.logoRoulette = this.add.sprite(L, wide ? 200 : 150, 'logo-roulette', 1);
         this.logoRoulette.setOrigin(0.5, 0.5);
@@ -68,6 +69,7 @@ class MainMenu extends Phaser.Scene {
             EPT.fadeOutScene('Settings', this);
         }
         else {
+            if(this.waitingForSettings || this.waitingForStart) { return; }
             var animationFrames = this.anims.generateFrameNumbers('loader');
             animationFrames.pop();
             this.waitingForSettings = true;
@@ -91,6 +93,7 @@ class MainMenu extends Phaser.Scene {
             EPT.fadeOutScene('Game', this);
         }
         else {
+            if(this.waitingForSettings || this.waitingForStart) { return; }
             var animationFramesStart = this.anims.generateFrameNumbers('loader-yellow');
             animationFramesStart.pop();
             this.waitingForStart = true;
@@ -114,8 +117,23 @@ class MainMenu extends Phaser.Scene {
     }
     startPreloadInTheBackground() {
         if(this.bgFilesLoaded) { return; }
-        this.load.image('img/button-home');
-        this.load.once('filecomplete', this.addFiles, this);
+        this.addFiles();
+        this.load.once('complete', function(loader, loaded, failed) {
+            if(failed) {
+                this.assetLoading.fail(() => this.startPreloadInTheBackground());
+                return;
+            }
+            console.log('[NSHex Roulette] All files loaded in the background.');
+            this.bgFilesLoaded = true;
+            EPT.Sfx.manage('music', 'init', this);
+            EPT.Sfx.manage('sound', 'init', this);
+            if(this.waitingForSettings) {
+                this.clickSettings();
+            }
+            if(this.waitingForStart) {
+                this.clickStart();
+            }
+        }, this);
         this.load.start();
     }
     addFiles() {
@@ -173,17 +191,5 @@ class MainMenu extends Phaser.Scene {
 				loader && loader.apply(this.load, args);
 			}, this);
         };
-        this.load.on('complete', function(){
-            console.log('[NSHex Roulette] All files loaded in the background.');
-            this.bgFilesLoaded = true;
-            EPT.Sfx.manage('music', 'init', this);
-            EPT.Sfx.manage('sound', 'init', this);
-            if(this.waitingForSettings) {
-                this.clickSettings();
-            }
-            if(this.waitingForStart) {
-                this.clickStart();
-            }
-        }, this);
     }
 }

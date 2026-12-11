@@ -1,5 +1,33 @@
 var EPT = {};
 
+EPT.AssetLoading = {
+  watch: function(scene) {
+    var status = scene.add.text(scene.scale.width/2, 60, '', {
+      font: 'bold 22px Arial', color: '#ffffff', backgroundColor: '#222222',
+      align: 'center', padding: { x: 12, y: 8 }, wordWrap: { width: scene.scale.width-40 }
+    }).setOrigin(0.5).setDepth(10000).setVisible(false);
+    scene.load.on('loadretry', function(file) {
+      console.warn('[NSHex Roulette] Retrying asset:', file.key);
+      status.setText(EPT.text['loading-retry']).setVisible(true);
+    });
+    scene.load.on('loaderror', function(file, error) {
+      console.error('[NSHex Roulette] Asset failed:', file.key, error);
+    });
+    scene.load.on('complete', function(loader, loaded, failed) {
+      if(!failed) { status.setVisible(false); }
+    });
+    return {
+      fail: function(retry) {
+        status.setText(EPT.text['loading-failed']).setVisible(true).setInteractive({ useHandCursor: true });
+        status.once('pointerdown', function() {
+          status.disableInteractive().setVisible(false);
+          retry();
+        });
+      }
+    };
+  }
+};
+
 EPT.Sfx = {
 	manage: function(type, mode, game, button, label) {
 		switch(mode) {
@@ -324,6 +352,8 @@ EPT.Lang = {
       'FONT': 'montserratbold',
       'STYLE': '',
       'menu-intro': 'Locked and loaded\ntry your luck!',
+      'loading-retry': 'Connection interrupted. Retrying...',
+      'loading-failed': 'Could not load game assets.\nTap here to retry.',
       'settings': 'Settings',
       'rules-title': 'Rules',
       'rules-intro-text': 'NSHex Roulette is a digital expansion for\n\
@@ -450,6 +480,8 @@ Enclave Games team.',
       'FONT': 'Arial',
       'STYLE': 'bold ',
       'menu-intro': 'Załaduj i zakręć\njeśli się odważysz!',
+      'loading-retry': 'Przerwano połączenie. Ponawianie...',
+      'loading-failed': 'Nie udało się załadować gry.\nDotknij tutaj, aby ponowić.',
       'settings': 'Ustawienia',
       'rules-title': 'Zasady',
       'rules-intro-text': 'NSHex Roulette to cyfrowy dodatek do\n\

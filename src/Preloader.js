@@ -3,6 +3,7 @@ class Preloader extends Phaser.Scene {
         super('Preloader');
     }
     preload() {
+		this.assetLoading = EPT.AssetLoading.watch(this);
 		this.add.sprite(0, 0, 'background-black').setOrigin(0, 0).setDisplaySize(EPT.world.width, EPT.world.height);
         var logoRoulette = this.add.sprite(EPT.world.centerX, 150, 'logo-roulette');
         logoRoulette.setOrigin(0.5, 0.5);
@@ -73,6 +74,10 @@ class Preloader extends Phaser.Scene {
 		};
     }
     create() {
+		if(this.load.totalFailed) {
+			this.assetLoading.fail(() => this.scene.restart());
+			return;
+		}
 		// EPT.Sfx.manage('music', 'init', this);
 		// EPT.Sfx.manage('sound', 'init', this);
 		EPT.fadeOutScene('MainMenu', this);

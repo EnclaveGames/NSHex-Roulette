@@ -1,5 +1,5 @@
 // generated into sw.js by build.js - do not edit sw.js directly
-var VERSION = '874658092a';
+var VERSION = 'a6e12a630b';
 var CACHE = 'nshex-roulette-' + VERSION;
 var FILES = [
   "ept.webmanifest",
@@ -105,7 +105,7 @@ var FILES = [
   "sfx/music-battle.mp3",
   "sfx/music-battle.ogg",
   "src/nshexcounter.min.js",
-  "src/phaser.4.2.1.min.js",
+  "src/phaser.4.3.0-no-3d.min.js",
   "src/plugins/webfont.js",
   "src/start.js"
 ];
